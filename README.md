@@ -1,59 +1,48 @@
 # Physically Grounded Explanations for Soft Tissue Deformation Tracking
 
-Prototype and exploratory codebase for my BSc thesis (*Incorporating physical models into explainable AI solutions for real-time medical image analysis*), targeting real-time image-guided / endoscopic soft tissue deformation estimation ($\le 33\text{ ms}$ / $30\text{ FPS}$ budget).
+Prototip pentru lucrarea de licență (*Incorporating physical models into explainable AI solutions for real-time medical image analysis*), orientat spre estimarea în timp real (≤ 33 ms / 30 FPS) a deformării țesuturilor moi în endoscopie / colonoscopie.
 
-## Current Status (Phase F0 / Initial Baseline Setup)
-- Loaded the reference colon geometry (`full_model.obj` from C3VD, `1,269,488` vertices) and subsampled to `1,024` nodes with a `4-NN` elastic edge graph (`2,569` edges).
-- Implemented a baseline `ColonDeformationPINN` trained with a combined supervised displacement loss and an edge-length elastic strain regularizer (`ColonElasticLoss`).
-- Verified convergence on a synthetic smooth bending displacement (`u_y = 0.02 * z`), reducing mean Target Registration Error (TRE) from `1.3983 mm` (step 1) to `0.0121 mm` (step 80) on CPU.
+## Mediu & Reproductibilitate
+- **Versiune Python utilizată:** `Python 3.12.7`
+- **Mesh de referință (`full_model.obj`, ~200 MB):** provine din **C3VD (Colonoscopy 3D Video Dataset, Durr Lab, Johns Hopkins University)** — link oficial de descărcare: [https://durrlab.github.io/C3VD/](https://durrlab.github.io/C3VD/)
+- **Dataset deformabil țintă (Faza F2):** **C3VD-DEFCOL (C3VDv3)** — [https://durrlab.github.io/C3VDv3/](https://durrlab.github.io/C3VDv3/) | [GitHub DurrLab/C3VDv3](https://github.com/DurrLab/C3VDv3)
+- Fișierul `full_model.obj` nu este inclus în Git (vezi `.gitignore`). Plasează-l în rădăcina proiectului sau în `data/full_model.obj` — sau rulează imediat cu `--synthetic-mesh` (fără descărcare).
 
-> **Note:** This initial run uses a synthetic displacement field and placeholder feature input to validate the 3D mesh pipeline and elastic loss before connecting C3VD-DEFCOL video/depth sequences and evaluating intrinsic residual-based explanations vs. post-hoc XAI.
-
-## Repository Layout
+## Structura Proiectului (Faza F1 — Modularizată)
 ```text
 .
 ├── README.md
-├── requirements.txt
-├── .gitignore
-├── test_pinn.py          # Standalone PINN training + elastic loss verification
+├── requirements.txt                # Include torch, numpy, trimesh, matplotlib, Pillow
+├── test_pinn.py                    # Smoke test rapid (fără cod duplicat)
+├── notebooks/
+│   └── roadmap_si_experimente.ipynb # Roadmap complet + experimente + jurnal în română
 ├── src/
-│   └── run_experiment.py # Mesh subsampling, elastic PINN training, and plot generation
-└── results/              # Generated plots (gitignored)
-    ├── training_curves.png
-    └── deformation_comparison.png
+│   ├── mesh.py                     # Voxel + Farthest Point Sampling + graf filtrat cu normale
+│   ├── physics.py                  # Strain relativ + încovoiere Laplaciană + reziduuri per nod
+│   ├── dataset.py                  # Multi-deformare (îndoire, compresie, peristaltism, torsiune) + Train/Val/Test
+│   ├── models.py                   # ColonDeformationPINN
+│   ├── xai.py                      # Reziduuri fizice intrinseci, Gradient/IG, Adebayo Sanity Check
+│   └── run_experiment.py           # SINGURUL script principal de experimente (ablație λ + XAI + grafice)
+└── results/                        # Grafice și phase1_summary.json
 ```
 
-## Setup
+## Instalare & Rulare
 
 ```bash
-# 1. Create and activate a virtual environment
+# 1. Creează și activează mediul virtual (Python 3.12.7)
 python -m venv venv
 venv\Scripts\activate      # Windows
 # source venv/bin/activate # Linux/macOS
 
-# 2. Install dependencies
+# 2. Instalează dependențele
 pip install -r requirements.txt
-```
 
-## Usage
+# 3. Rulează experimentul complet (ablație λ ∈ {0, 0.1, 1} + XAI + grafice)
+python -m src.run_experiment
 
-Run the baseline experiment (plots are written to `results/`):
+# Sau fără full_model.obj (pe mesh tubular sintetic):
+python -m src.run_experiment --synthetic-mesh
 
-```bash
-python src/run_experiment.py
-```
-
-Run the standalone PINN verification script (requires `full_model.obj` at the repo root):
-
-```bash
+# Verificare rapidă (smoke test):
 python test_pinn.py
 ```
-
-`full_model.obj` (~200 MB, C3VD reference colon mesh) is intentionally **not** tracked in Git (see `.gitignore`). Place it at the repo root or under `data/` before running.
-
-## Roadmap
-- Replace the synthetic visual feature vector with an image/depth-map encoder.
-- Download and integrate the C3VD-DEFCOL video/depth sequences.
-- Compare intrinsic residual-based explanations vs. post-hoc XAI methods.
-
-

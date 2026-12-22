@@ -1,0 +1,92 @@
+{
+  "device": "cpu",
+  "sampling": "fps",
+  "num_nodes": 1024,
+  "num_edges": 3329,
+  "ablation": [
+    {
+      "lambda_phys": 0.0,
+      "mse": 2.3066614786783854,
+      "phys_loss": 0.019102055579423904,
+      "mean_tre_mm": 1.4037067890167236,
+      "max_tre_mm": 26.128494262695312,
+      "pct_under_1mm": 63.00455927848816,
+      "pct_under_2mm": 82.44303464889526,
+      "latency_ms": 2.084826999998768,
+      "fps": 479.6561057586989
+    },
+    {
+      "lambda_phys": 0.1,
+      "mse": 2.3054421106974283,
+      "phys_loss": 0.018745573610067366,
+      "mean_tre_mm": 1.4017059803009033,
+      "max_tre_mm": 26.115530014038086,
+      "pct_under_1mm": 63.138020038604736,
+      "pct_under_2mm": 82.52604007720947,
+      "latency_ms": 2.5324209999962477,
+      "fps": 394.8790505218057
+    },
+    {
+      "lambda_phys": 1.0,
+      "mse": 2.30339781443278,
+      "phys_loss": 0.01631635818630457,
+      "mean_tre_mm": 1.4138798713684082,
+      "max_tre_mm": 25.95970916748047,
+      "pct_under_1mm": 62.44303584098816,
+      "pct_under_2mm": 82.0019543170929,
+      "latency_ms": 2.2652030000608647,
+      "fps": 441.4615378723808
+    }
+  ],
+  "xai": {
+    "lambda_phys": 0.1,
+    "error_localization": {
+      "mean_spearman_res_vs_tre": 0.18459717298625516,
+      "high_error_auroc": 0.7956864169155402,
+      "error_threshold_mm": 1.0
+    },
+    "adebayo_cascading": {
+      "intrinsic_physics_residual": [
+        [
+          "trained",
+          1.0
+        ],
+        [
+          "rand:net.6",
+          0.018477934339460697
+        ],
+        [
+          "rand:net.3",
+          0.0003970902474787211
+        ],
+        [
+          "rand:net.0",
+          0.023142423199341965
+        ]
+      ],
+      "vanilla_gradient_saliency": [
+        [
+          "trained",
+          1.0
+        ],
+        [
+          "rand:net.6",
+          0.2809142702116115
+        ],
+        [
+          "rand:net.3",
+          0.14173901247965273
+        ],
+        [
+          "rand:net.0",
+          0.0742810634834509
+        ]
+      ]
+    },
+    "latency_ms": {
+      "intrinsic_physics": 2.689799999643583,
+      "vanilla_grad": 1.8576000002212822,
+      "integrated_gradients_20": 39.59459999896353
+    }
+  }
+}
